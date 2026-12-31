@@ -1,0 +1,34 @@
+name: QA captured summaries
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Scan with the Action
+        id: action
+        uses: ./
+        with:
+          url: https://example.com
+      - name: Capture summaries and check links, price and exit codes
+        env:
+          QA_DIR: ${{ runner.temp }}/qa-output
+        run: |
+          node test/qa/capture.mjs
+          cat "$QA_DIR/default.summary.md"
+      - name: Upload captured summaries and outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-captured-summaries
+          path: ${{ runner.temp }}/qa-output
+          retention-days: 7
