@@ -1,6 +1,6 @@
 # Rootscan free scan
 
-A free GitHub Action that runs [Rootscan](https://rootscan.ai)'s free passive scan on one public website and shows the result in your workflow's job summary (and, optionally, as a pull request comment). No Rootscan account or API key is needed.
+A free GitHub Action that runs Rootscan's free passive scan on one public website and shows the result in your workflow's job summary (and, optionally, as a pull request comment). No Rootscan account or API key is needed.
 
 > **This is a free passive check of a public website. It is not a pentest. No findings does not mean the site is secure.**
 
