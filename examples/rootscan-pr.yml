@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Scan public website
-        uses: saahilgoel/scan-action@v1
+        uses: saahilgoel/rootscan-scan-action@v1
         with:
           # Replace with your own public site.
           url: https://example.com

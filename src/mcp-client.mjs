@@ -32,6 +32,16 @@ function parseBody(contentType, bodyText) {
  * @typedef {{ log: (...args: any[]) => void; error?: (...args: any[]) => void }} Logger
  */
 
+// HTTP refusal from the MCP server. The caller maps it exactly like the initial JSON request.
+export class McpHttpError extends Error {
+  constructor(res, body) {
+    super("MCP returned HTTP " + res.status + ".");
+    this.name = "McpHttpError";
+    this.res = res;
+    this.body = body;
+  }
+}
+
 export class McpClient {
   /**
    * @param {object} [opts]
@@ -82,6 +92,17 @@ export class McpClient {
       throw new Error("MCP request failed.");
     } finally {
       clearTimeout(timer);
+    }
+
+    if (res.status === 429 || res.status === 400 || res.status === 503) {
+      const ct = res.headers && res.headers.get ? res.headers.get("content-type") : "";
+      let body = null;
+      try {
+        body = parseBody(ct, await res.text());
+      } catch {
+        body = null;
+      }
+      throw new McpHttpError(res, body);
     }
 
     if (!expectResponse) return null; // notification -> 202, empty body

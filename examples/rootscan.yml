@@ -12,7 +12,7 @@ jobs:
     steps:
       - name: Scan public website
         id: rootscan
-        uses: saahilgoel/scan-action@v1
+        uses: saahilgoel/rootscan-scan-action@v1
         with:
           url: https://example.com
           fail-on: none

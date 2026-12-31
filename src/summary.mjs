@@ -2,7 +2,7 @@
 // Only severity + title of findings are rendered (never evidence, bodies, headers or secrets), and
 // every server-derived value goes through forMarkdown so it renders as plain text.
 
-import { forMarkdown } from "./sanitize.mjs";
+import { forLog, forMarkdown } from "./sanitize.mjs";
 import { freeScanLink, pentestLink, PRICE_LINE } from "./links.mjs";
 
 export const DISCLAIMER =
@@ -56,7 +56,7 @@ export function buildSummary(r, medium = "job_summary") {
   const lines = [];
   lines.push("## Rootscan free scan");
   lines.push("");
-  lines.push(`**Site:** \`${forMarkdown(o.host || "")}\`  `);
+  lines.push(`**Site:** \`${forLog(o.host || "").replace(/`/g, "")}\`  `);
   lines.push(`**Status:** ${forMarkdown(status)}  `);
   if (complete) {
     lines.push(`**Grade:** ${o.grade != null && o.grade !== "" ? forMarkdown(o.grade) : "n/a"}  `);

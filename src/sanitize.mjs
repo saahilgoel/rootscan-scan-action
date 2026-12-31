@@ -47,6 +47,8 @@ const MD_ESCAPE = {
   ")": "\\)",
   "|": "\\|",
   "#": "\\#",
+  "~": "\\~",
+  "@": "\\@",
   "<": "&lt;",
   ">": "&gt;",
 };
@@ -61,7 +63,12 @@ const MD_ESCAPE = {
 export function forMarkdown(s, max = 160) {
   let out = forLog(s, max);
   // Single pass over the char class so no character is double-escaped.
-  out = out.replace(/[\\`*_[\]()|#<>]/g, (c) => MD_ESCAPE[c]);
+  out = out.replace(/[\\`*_[\]()|#<>~@]/g, (c) => MD_ESCAPE[c]);
+  // Break GitHub issue and commit references.
+  out = out.replace(/\b(gh)-(?=\d)/gi, "$1-\u200b");
+  out = out.replace(/\b([0-9a-f])(?=[0-9a-f]{5,63}\b)/gi, "$1\u200b");
+  // Break GitHub autolinks (URLs, www., e-mail addresses) and @mentions with a zero-width space.
+  out = out.replace(/[:.@#]/g, (c) => (c === "." ? "\u200b" + c + "\u200b" : c + "\u200b"));
   // Neutralise a leading "!" (markdown image syntax "![alt](url)").
   out = out.replace(/^!/, "\\!");
   return out;

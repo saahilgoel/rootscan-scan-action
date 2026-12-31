@@ -14,7 +14,7 @@
 import { appendFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { McpClient } from "./mcp-client.mjs";
+import { McpClient, McpHttpError } from "./mcp-client.mjs";
 import { buildSummary, STATUS_MESSAGES } from "./summary.mjs";
 import { failOnBreached, parseFailOn, parseBool, FAIL_ON_VALUES } from "./fail-on.mjs";
 import { parseTarget, sameSite } from "./target.mjs";
@@ -22,7 +22,7 @@ import { forLog } from "./sanitize.mjs";
 import { freeScanLink, pentestLink } from "./links.mjs";
 import { upsertComment } from "./comment.mjs";
 
-export const ACTION_VERSION = "1.0.0-rc.1";
+export const ACTION_VERSION = "1.0.0-rc.2";
 export const JSON_BASE = "https://app.rootscan.ai/scan/";
 export const MCP_ENDPOINT = "https://mcp.rootscan.ai/mcp";
 const MIN_POLL_INTERVAL_MS = 10_000;
@@ -178,8 +178,10 @@ export async function run({ env = {}, fetchImpl, logger = console, sleep, now } 
         if (sc.scanId && typeof sc.scanId === "string") scanId = sc.scanId;
         // Polling never starts a new scan and never switches endpoint on refusal.
         result = next;
-      } catch {
-        result = { status: "failed", reason: "network" };
+      } catch (e) {
+        result = e instanceof McpHttpError
+          ? interpret(host, e.res, e.body)
+          : { status: "failed", reason: "network" };
         break;
       }
     }

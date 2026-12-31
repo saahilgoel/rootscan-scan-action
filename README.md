@@ -31,7 +31,7 @@ jobs:
     steps:
       - name: Scan public website
         id: rootscan
-        uses: saahilgoel/scan-action@v1
+        uses: saahilgoel/rootscan-scan-action@v1
         with:
           url: https://example.com
           fail-on: none
@@ -54,7 +54,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Scan public website
-        uses: saahilgoel/scan-action@v1
+        uses: saahilgoel/rootscan-scan-action@v1
         with:
           # Replace with your own public site.
           url: https://example.com
@@ -110,7 +110,7 @@ The Action sends only the normalized host to Rootscan, with a `rootscan-scan-act
 
 ## Pinning
 
-You can pin the Action to a full commit SHA instead of a tag, for example `uses: saahilgoel/scan-action@<commit-sha>`.
+You can pin the Action to a full commit SHA instead of a tag, for example `uses: saahilgoel/rootscan-scan-action@<commit-sha>`.
 
 ## Paid testing
 
