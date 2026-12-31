@@ -1,0 +1,41 @@
+name: "Rootscan free scan"
+description: "Run Rootscan's free passive scan on a public website. This is not a pentest."
+author: "Rootscan"
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  url:
+    description: "One public website (bare domain or http(s) URL) that you own or have permission to check. Only the host is sent; any path, query or fragment is discarded."
+    required: true
+  fail-on:
+    description: "Fail the step if a finding at or above this severity is present: none, critical, high, medium, low. Default none never fails because of findings."
+    required: false
+    default: "none"
+  pr-comment:
+    description: "Post or update a comment with the result on the pull request (same-repository pull_request events only)."
+    required: false
+    default: "false"
+  github-token:
+    description: "The workflow's github.token, needed only when pr-comment is true. Used only against the GitHub API."
+    required: false
+    default: ""
+
+outputs:
+  status:
+    description: "complete, running, rate_limited, blocked, or failed."
+  grade:
+    description: "Letter grade returned by Rootscan. Empty unless complete."
+  score:
+    description: "Score out of 100. Empty unless complete."
+  findings-count:
+    description: "Number of findings returned, including info. Empty unless complete."
+  report-url:
+    description: "Link to the free scan for this site on Rootscan."
+  pentest-url:
+    description: "Link to Rootscan's paid pentest pricing."
+
+runs:
+  using: "node24"
+  main: "src/index.mjs"

@@ -1,0 +1,11 @@
+{
+  "name": "rootscan-scan-action",
+  "version": "1.0.0-rc.1",
+  "private": true,
+  "description": "Run Rootscan's free passive scan on a public website. This is not a pentest.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
+}

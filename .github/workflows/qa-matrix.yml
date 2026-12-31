@@ -1,0 +1,77 @@
+name: QA hosts and invalid input
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testbed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: s
+        uses: ./
+        with:
+          url: https://testbed.rootscan.ai
+      - if: always()
+        env:
+          O: ${{ steps.s.outcome }}
+          S: ${{ steps.s.outputs.status }}
+        run: echo "testbed outcome=$O status=$S"
+  vibe:
+    runs-on: ubuntu-latest
+    needs: testbed
+    if: always()
+    steps:
+      - uses: actions/checkout@v4
+      - id: s
+        uses: ./
+        with:
+          url: https://vibe-testbed.rootscan.ai
+      - if: always()
+        env:
+          O: ${{ steps.s.outcome }}
+          S: ${{ steps.s.outputs.status }}
+        run: echo "vibe outcome=$O status=$S"
+  path-stripped:
+    runs-on: ubuntu-latest
+    needs: vibe
+    if: always()
+    steps:
+      - uses: actions/checkout@v4
+      - id: s
+        uses: ./
+        with:
+          url: example.org/path?token=test#section
+      - if: always()
+        env:
+          O: ${{ steps.s.outcome }}
+          S: ${{ steps.s.outputs.status }}
+          R: ${{ steps.s.outputs.report-url }}
+        run: echo "path outcome=$O status=$S report=$R"
+  invalid:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: creds
+        continue-on-error: true
+        uses: ./
+        with:
+          url: https://qa-user:qa-placeholder@example.com
+      - id: badfail
+        continue-on-error: true
+        uses: ./
+        with:
+          url: https://example.com
+          fail-on: severe
+      - if: always()
+        env:
+          C: ${{ steps.creds.outcome }}
+          B: ${{ steps.badfail.outcome }}
+        run: |
+          echo "credentials input outcome=$C"
+          echo "unknown fail-on outcome=$B"
+          test "$C" = failure
+          test "$B" = failure

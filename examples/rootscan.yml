@@ -1,0 +1,18 @@
+name: Rootscan free scan
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Scan public website
+        id: rootscan
+        uses: saahilgoel/scan-action@v1
+        with:
+          url: https://example.com
+          fail-on: none

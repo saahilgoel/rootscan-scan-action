@@ -1,0 +1,52 @@
+name: QA live scans
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Site to scan (QA targets only)"
+        required: true
+        default: "https://example.com"
+      fail-on:
+        description: "fail-on input (leave empty to omit it)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan (fail-on omitted)
+        if: ${{ inputs.fail-on == '' }}
+        id: a
+        uses: ./
+        with:
+          url: ${{ inputs.url }}
+      - name: Scan (fail-on set)
+        if: ${{ inputs.fail-on != '' }}
+        id: b
+        uses: ./
+        with:
+          url: ${{ inputs.url }}
+          fail-on: ${{ inputs.fail-on }}
+      - name: Show outputs
+        if: always()
+        env:
+          A_STATUS: ${{ steps.a.outputs.status }}
+          A_GRADE: ${{ steps.a.outputs.grade }}
+          A_SCORE: ${{ steps.a.outputs.score }}
+          A_COUNT: ${{ steps.a.outputs.findings-count }}
+          A_REPORT: ${{ steps.a.outputs.report-url }}
+          A_PENTEST: ${{ steps.a.outputs.pentest-url }}
+          A_OUTCOME: ${{ steps.a.outcome }}
+          B_STATUS: ${{ steps.b.outputs.status }}
+          B_OUTCOME: ${{ steps.b.outcome }}
+        run: |
+          echo "omitted: outcome=$A_OUTCOME status=$A_STATUS grade=$A_GRADE score=$A_SCORE findings=$A_COUNT"
+          echo "omitted: report=$A_REPORT"
+          echo "omitted: pentest=$A_PENTEST"
+          echo "set: outcome=$B_OUTCOME status=$B_STATUS"

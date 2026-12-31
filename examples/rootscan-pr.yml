@@ -1,0 +1,21 @@
+name: Rootscan pull request check
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Scan public website
+        uses: saahilgoel/scan-action@v1
+        with:
+          # Replace with your own public site.
+          url: https://example.com
+          fail-on: none
+          pr-comment: "true"
+          github-token: ${{ github.token }}
